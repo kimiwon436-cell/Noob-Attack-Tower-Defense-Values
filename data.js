@@ -72,8 +72,8 @@ const UNITS = [
     lv: { max: 6, dmg: 450, cd: 0.2, range: 40, extra: "150° 광역 (3렙부터)" }, role: "광역" },
   { name: "Hologram Noob", rarity: "Mythical", source: "summon", chance: "0.1% (등급) · 1000회 천장", value: 550, demand: 4, trend: "stable",
     lv: { max: 4, dmg: 500, cd: 0.5, range: 30, extra: "클론 소환" }, role: "저격 · 클론" },
-  { name: "King Noob", rarity: "Mythical", source: "summon", chance: "0.1% (등급) · 1000회 천장", value: 600, demand: 5, trend: "up",
-    lv: { max: 4, dmg: 0, cd: 15, range: 0, extra: "15초마다 +500💰" }, role: "농사" },
+  { name: "King Noob", rarity: "Mythical", source: "summon", chance: "0.1% (등급) · 1000회 천장", value: 250, demand: 3, trend: "down",
+    lv: { max: 4, dmg: 0, cd: 15, range: 0, extra: "15초마다 +500💰" }, role: "농사 (초반용)" },
 
   // ---------------- Core Crate ----------------
   { name: "Shoulder Gun Noob", rarity: "Epic", source: "crate", chance: "92%", value: 50, demand: 2, trend: "down",
@@ -82,11 +82,11 @@ const UNITS = [
     lv: { max: 4, dmg: 300, cd: 0.5, range: 30, extra: "슬로우 15%" }, role: "레이저 · 슬로우" },
   { name: "Sharp hand Noob", rarity: "Legendary", source: "crate", chance: "2.9%", value: 1100, demand: 5, trend: "up",
     lv: { max: 4, dmg: 500, cd: 0.5, range: 30, extra: "130° 부채꼴 125 피해" }, role: "근접 · 부채꼴" },
-  { name: "Core Blaster Noob", rarity: "Mythical", source: "crate", chance: "0.1%", value: 15000, demand: 5, trend: "up",
+  { name: "Core Blaster Noob", rarity: "Mythical", source: "crate", chance: "0.1%", value: 6000, demand: 5, trend: "up",
     lv: { max: 6, dmg: 400, cd: 0.25, range: 25, extra: "레이저 사거리 40" }, role: "근접 + 레이저" },
 
   // ---------------- 제작 ----------------
-  { name: "Core Knuckle Noob", rarity: "Mythical", source: "craft", chance: "Core Blaster + Helmet + Core", value: 17500, demand: 5, trend: "up",
+  { name: "Core Knuckle Noob", rarity: "Mythical", source: "craft", chance: "Core Blaster + Helmet + Core", value: 7500, demand: 5, trend: "up",
     lv: { max: 6, dmg: 700, cd: 0.2, range: 35 }, role: "근접 최강" },
 
   // ---------------- 로벅스 ----------------

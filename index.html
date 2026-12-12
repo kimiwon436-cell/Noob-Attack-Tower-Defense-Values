@@ -276,7 +276,7 @@ function unitCard(u){
       <div>사거리 <span>${u.lv.range || "-"}</span></div>
       <div>공속 <span>${u.lv.cd ? u.lv.cd + "초" : "-"}</span></div>
     </div>
-    <div class="tags"><span class="tag">${src.icon} ${src.label}</span><span class="tag">🎯 ${u.chance}</span>${u.lv.extra?`<span class="tag">✨ ${u.lv.extra}</span>`:""}<span class="tag">📊 ${avgDays(u.value)}</span></div>
+    <div class="tags"><span class="tag">${src.icon} ${src.label}</span><span class="tag">🎯 ${u.chance}</span>${u.lv.extra?`<span class="tag">✨ ${u.lv.extra}</span>`:""}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
   </div>`;
 }

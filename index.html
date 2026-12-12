@@ -119,6 +119,7 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
   <nav id="tabs">
     <button data-tab="units" class="on">🧍 유닛</button>
     <button data-tab="items">🎁 아이템</button>
+    <button data-tab="crates">📦 상자</button>
     <button data-tab="signs">✍️ 사인</button>
     <button data-tab="compare">⚖️ 유닛 비교</button>
     <button data-tab="trade">🤝 거래 계산기</button>
@@ -146,6 +147,11 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
   <!-- 아이템 -->
   <section id="tab-items" class="hidden">
     <div id="itemGrid" class="grid"></div>
+  </section>
+
+  <!-- 상자 -->
+  <section id="tab-crates" class="hidden">
+    <div id="crateList"></div>
   </section>
 
   <!-- 사인 -->
@@ -191,9 +197,9 @@ const maxV = Math.max(...UNITS.map(u => u.value));
 const tierOf = v => v >= 10000 ? ["S+","#ff3b6b"] : v >= 1000 ? ["S","#ff8a3c"] : v >= 400 ? ["A","#ffd447"] : v >= 50 ? ["B","#7dff7a"] : v >= 10 ? ["C","#5ee1ff"] : ["D","#9aa3bd"];
 const trendTxt = t => t === "up" ? "▲ 상승" : t === "down" ? "▼ 하락" : "■ 안정";
 const stars = d => "★".repeat(d) + "☆".repeat(5-d);
-const img = x => x.kind === "item" || ITEMS.includes(x) ? `images/items/${x.name}.png` : `images/units/${x.name}.png`;
-const pic = (x, cls) => `<img class="${cls||""}" src="${img(x)}" alt="${x.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;emo&quot;>${x.source==='crate'&&ITEMS.includes(x)?'📦':'🧱'}</span>'">`;
-const ALL = [...UNITS.map(u=>({...u,kind:"unit"})), ...ITEMS.map(i=>({...i,kind:"item"}))];
+const img = x => (x.kind === "crate" || CRATES.includes(x)) ? `images/crates/${x.name}.png` : (x.kind === "item" || ITEMS.includes(x)) ? `images/items/${x.name}.png` : `images/units/${x.name}.png`;
+const pic = (x, cls) => `<img class="${cls||""}" src="${img(x)}" alt="${x.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;emo&quot;>🧱</span>'">`;
+const ALL = [...UNITS.map(u=>({...u,kind:"unit"})), ...ITEMS.map(i=>({...i,kind:"item"})), ...CRATES.map(c=>({...c,kind:"crate"}))];
 
 // 상단 요약
 $("#stats").innerHTML = `
@@ -262,6 +268,24 @@ $("#itemGrid").innerHTML = ITEMS.map(i => { const rc = RARITY[i.rarity].color, [
     <div class="meta"><div>수요 <span class="demand">${stars(i.demand)}</span></div><div>추세 <span class="trend ${i.trend}">${trendTxt(i.trend)}</span></div>
     <div>상점 판매 <span>${i.sell ? full(i.sell)+" 코인" : "-"}</span></div><div>획득 <span>${SOURCES[i.source].icon} ${SOURCES[i.source].label}</span></div></div>
     <div class="tags"><span class="tag">📍 ${i.desc}</span><span class="tag">🔨 ${i.use}</span></div></div>`; }).join("");
+
+// 상자
+$("#crateList").innerHTML = CRATES.map(c => {
+  const rc = RARITY[c.rarity].color, [t,tc] = tierOf(c.value);
+  const ev = Math.round(c.drops.reduce((s,d)=>{ const u=UNITS.find(x=>x.name===d.unit); return s + (u?u.value:0)*d.chance/100; },0));
+  const rows = c.drops.map(d => { const u = UNITS.find(x=>x.name===d.unit), urc = RARITY[u.rarity].color, avg = Math.round(100/d.chance);
+    return `<tr data-u="${u.name}" style="cursor:pointer"><td>${pic(u,'thumb')}<b>${u.name}</b></td><td><span class="dot" style="background:${urc}"></span>${u.rarity}</td>
+      <td><div class="b" style="height:8px;background:#0d1020;border-radius:99px;overflow:hidden;min-width:90px"><i style="display:block;height:100%;width:${Math.max(2,d.chance)}%;background:${urc}"></i></div></td>
+      <td style="font-weight:900">${d.chance}%</td><td>평균 ${full(avg)}개 (${full(avg*100)}💎)</td><td style="color:var(--gem);font-weight:900">${full(u.value)}💎</td></tr>`; }).join("");
+  return `<div class="card" style="--rc:${rc};display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start"><div class="glow"></div>
+    <div><div class="pic" style="max-height:200px">${pic(c)}</div>
+      <div class="name" style="text-align:center;font-size:20px">${c.name}</div>
+      <div class="val" style="justify-content:center"><span class="n">${full(c.value)}</span><span class="u">💎</span><span class="tier" style="background:${tc};width:auto;height:auto;padding:2px 10px;font-size:16px;margin-left:8px">${t}</span></div>
+      <div class="meta"><div>수요 <span class="demand">${stars(c.demand)}</span></div><div>추세 <span class="trend ${c.trend}">${trendTxt(c.trend)}</span></div></div>
+      <div class="tags"><span class="tag">🛒 ${c.price}</span><span class="tag">🎲 1개 기대값 ${full(ev)}💎</span></div></div>
+    <div class="tablewrap"><table><thead><tr><th>유닛</th><th>등급</th><th>확률</th><th></th><th>나오려면</th><th>가치</th></tr></thead><tbody>${rows}</tbody></table>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:8px">유닛을 누르면 스탯과 사인 가치를 볼 수 있어요.</div></div>
+  </div>`; }).join("");
 
 // 사인
 $("#signGrid").innerHTML = SIGNS.map(s => `<div class="card sign" style="--rc:${s.color}"><div class="glow"></div>

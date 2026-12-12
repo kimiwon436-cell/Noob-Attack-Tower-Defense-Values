@@ -101,8 +101,6 @@ const ITEMS = [
     desc: "승리 시 드롭: Noob Island 5% · Dark Forest 3% · Deadland 1%", use: "Core Knuckle Noob 제작 재료", sell: 100 },
   { name: "Core", rarity: "Mythical", source: "drop", value: 250, demand: 5, trend: "up",
     desc: "승리 시 드롭: Noob Island 1% · Dark Forest 0.5%", use: "Core Knuckle Noob 제작 재료", sell: 1000 },
-  { name: "Core Crate", rarity: "Epic", source: "crate", value: 100, demand: 3, trend: "stable",
-    desc: "상점 100💎 (10개 900💎) · 로벅스 59", use: "Shoulder Gun 92% · Laser Visor 5% · Sharp hand 2.9% · Core Blaster 0.1%", sell: 0 },
 ];
 
 // 사인 유닛 가치 = 유닛 가치 × 배율 + 최소 가산
@@ -142,3 +140,15 @@ const LEVELS = {
   "Fairy Noob": [[30,1,10,800],[60,0.9,15,800],[90,0.8,20,1500],[100,0.6,25,2000,"40초 +50💰"],[130,0.5,30,3000,"35초 +100💰"],[150,0.3,35,4000,"30초 +150💰"]],
   "Mafia Noob": [[100,1,15,1000],[150,0.9,20,1000],[175,0.85,25,2000],[250,0.6,30,3000],[450,0.5,35,4000]],
 };
+
+// 상자
+const CRATES = [
+  { name: "Core Crate", rarity: "Epic", value: 100, demand: 3, trend: "stable",
+    price: "100💎 · 10개 900💎 · 로벅스 59 (x3 177 · x10 590)",
+    drops: [
+      { unit: "Shoulder Gun Noob", chance: 92 },
+      { unit: "Laser Visor Noob", chance: 5 },
+      { unit: "Sharp hand Noob", chance: 2.9 },
+      { unit: "Core Blaster Noob", chance: 0.1 },
+    ] },
+];

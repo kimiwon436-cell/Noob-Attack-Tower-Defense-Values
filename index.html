@@ -85,6 +85,22 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right
 .cmpline{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;margin:8px 0;font-size:13px}
 .cmpline .b{height:10px;background:#0d1020;border-radius:99px;overflow:hidden}
 .cmpline .b i{display:block;height:100%}
+.card[data-u]{cursor:pointer}
+.modal{position:fixed;inset:0;background:#000b;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{position:relative;width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--rc);border-radius:20px;padding:20px;box-shadow:0 0 60px color-mix(in srgb,var(--rc) 30%,transparent)}
+.mbox .x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}
+.mhead{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+.mhead .pic{max-height:170px;margin:0}
+.mhead .pic img{max-height:170px}
+.mbox h2{margin:0;font-size:24px}
+.mbox h4{margin:18px 0 8px;font-size:15px}
+.signs4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sbox{background:#0f1320;border:1px solid var(--line);border-top:3px solid var(--sc);border-radius:12px;padding:10px;text-align:center}
+.sbox .r{font-weight:900;color:var(--sc);font-size:13px}
+.sbox .v{font-size:19px;font-weight:900;color:var(--gem);margin-top:4px}
+.sbox .m{font-size:11.5px;color:var(--muted)}
+.mbox table{font-size:13px}
+@media(max-width:600px){.mhead{grid-template-columns:1fr}.signs4{grid-template-columns:1fr 1fr}}
 footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
 .hidden{display:none!important}
 @media(max-width:760px){.calc,.cmpwrap{grid-template-columns:1fr}.verdict{order:3}}
@@ -136,9 +152,7 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
   <section id="tab-signs" class="hidden">
     <div class="note">사인 유닛 가치 = <b>유닛 가치 × 배율 + 최소 가산</b>. 사인은 유닛마다 한 번만 받을 수 있는 한정품이라, 낮은 유닛이어도 최소 가산이 붙습니다. 사인한 사람의 이름이 아니라 <b>역할</b>로만 구분합니다.</div>
     <div class="signrow" id="signGrid" style="margin-top:14px"></div>
-    <div class="section-title">사인 유닛 가치 미리보기</div>
-    <div class="tools"><select id="signUnit"></select></div>
-    <div class="tablewrap" id="signTable"></div>
+    <div class="note" style="margin-top:14px">👉 유닛 탭에서 유닛을 누르면 그 유닛의 역할별 사인 가치를 볼 수 있어요.</div>
   </section>
 
   <!-- 비교 -->
@@ -163,6 +177,7 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
     <div class="note" id="guide"></div>
   </section>
 
+  <div id="modal" class="modal hidden"></div>
   <footer>가치는 거래 참고용 추정치이며 게임 업데이트·유저 수요에 따라 바뀔 수 있습니다.<br>Data updated <span id="upd"></span></footer>
 </div>
 
@@ -205,7 +220,7 @@ function avgDays(v){ // 평균 유저(250💎) 기준 몇 배
 function unitCard(u){
   const rc = RARITY[u.rarity].color, [t,tc] = tierOf(u.value), src = SOURCES[u.source], d = dps(u);
   const pct = Math.max(3, Math.sqrt(u.value / maxV) * 100);
-  return `<div class="card" style="--rc:${rc}"><div class="glow"></div>
+  return `<div class="card" data-u="${u.name}" style="--rc:${rc}"><div class="glow"></div>
     <div class="top"><div><div class="name">${u.name}</div><div class="rar">${u.rarity} · ${u.role||""}</div></div>
       <div class="tier" style="background:${tc}">${t}</div></div>
     <div class="pic">${pic(u)}</div>
@@ -232,7 +247,7 @@ function renderUnits(){
   $("#unitGrid").classList.toggle("hidden", asTable); $("#unitTable").classList.toggle("hidden", !asTable);
   if (!asTable) { $("#unitGrid").innerHTML = list.map(unitCard).join("") || `<div class="note">검색 결과가 없습니다.</div>`; return; }
   $("#unitTable").innerHTML = `<table><thead><tr><th>티어</th><th>유닛</th><th>등급</th><th>가치 💎</th><th>수요</th><th>추세</th><th>DPS</th><th>사거리</th><th>획득</th></tr></thead><tbody>${
-    list.map(u => { const [t,tc]=tierOf(u.value); return `<tr><td><b style="color:${tc}">${t}</b></td><td>${pic(u,'thumb')}<b>${u.name}</b></td><td><span class="dot" style="background:${RARITY[u.rarity].color}"></span>${u.rarity}</td><td style="color:var(--gem);font-weight:900">${full(u.value)}</td><td class="demand">${stars(u.demand)}</td><td class="trend ${u.trend}">${trendTxt(u.trend)}</td><td>${dps(u)?full(dps(u)):"-"}</td><td>${u.lv.range||"-"}</td><td>${SOURCES[u.source].icon} ${u.chance}</td></tr>`}).join("")
+    list.map(u => { const [t,tc]=tierOf(u.value); return `<tr><td><b style="color:${tc}">${t}</b></td><td style="cursor:pointer" data-u="${u.name}">${pic(u,'thumb')}<b>${u.name}</b></td><td><span class="dot" style="background:${RARITY[u.rarity].color}"></span>${u.rarity}</td><td style="color:var(--gem);font-weight:900">${full(u.value)}</td><td class="demand">${stars(u.demand)}</td><td class="trend ${u.trend}">${trendTxt(u.trend)}</td><td>${dps(u)?full(dps(u)):"-"}</td><td>${u.lv.range||"-"}</td><td>${SOURCES[u.source].icon} ${u.chance}</td></tr>`}).join("")
   }</tbody></table>`;
 }
 ["#q","#fRarity","#fSource","#sort","#view"].forEach(s => $(s).addEventListener("input", renderUnits));
@@ -254,14 +269,34 @@ $("#signGrid").innerHTML = SIGNS.map(s => `<div class="card sign" style="--rc:${
   <div class="val"><span class="n">×${s.mult}</span><span class="u">+ ${full(s.bonus)}💎</span></div>
   <div class="note" style="padding:10px 12px">${s.note}</div></div>`).join("");
 const signVal = (u,s) => Math.round(u.value * s.mult + s.bonus);
-UNITS.slice().sort((a,b)=>b.value-a.value).forEach(u => $("#signUnit").insertAdjacentHTML("beforeend", `<option>${u.name}</option>`));
-function renderSign(){
-  const u = UNITS.find(x => x.name === $("#signUnit").value);
-  $("#signTable").innerHTML = `<table><thead><tr><th>사인</th><th>원래 가치</th><th>사인 가치 💎</th><th>상승</th></tr></thead><tbody>${
-    SIGNS.map(s => `<tr><td><span class="dot" style="background:${s.color}"></span><b>${s.role}</b></td><td>${full(u.value)}</td><td style="color:var(--gem);font-weight:900">${full(signVal(u,s))}</td><td class="trend up">+${full(signVal(u,s)-u.value)}</td></tr>`).join("")
-  }</tbody></table>`;
+
+
+// 유닛 상세 팝업
+function openUnit(name){
+  const u = UNITS.find(x => x.name === name); if (!u) return;
+  const rc = RARITY[u.rarity].color, [t,tc] = tierOf(u.value), src = SOURCES[u.source], L = LEVELS[u.name] || [];
+  const rows = L.map((l,i) => { const [d,cd,rg,cost,ex] = l; const dp = cd>0 && d>0 && u.role!=="서포트" ? full(Math.round(d/cd)) : "-";
+    return `<tr><td><b>Lv.${i+1}</b></td><td>${d?full(d):"-"}</td><td>${cd?cd+"초":"-"}</td><td>${dp}</td><td>${rg||"-"}</td><td>${full(cost)}💰</td><td>${ex||""}</td></tr>`; }).join("");
+  const total = L.reduce((s,l)=>s+l[3],0);
+  $("#modal").innerHTML = `<div class="mbox" style="--rc:${rc}"><button class="x" aria-label="닫기">✕</button>
+    <div class="mhead"><div class="pic">${pic(u)}</div><div>
+      <div class="rar">${u.rarity} · ${u.role||""}</div><h2>${u.name}</h2>
+      <div class="val"><span class="n">${full(u.value)}</span><span class="u">💎</span><span class="tier" style="background:${tc};width:auto;height:auto;padding:2px 10px;font-size:16px;margin-left:8px">${t}</span></div>
+      <div class="meta"><div>수요 <span class="demand">${stars(u.demand)}</span></div><div>추세 <span class="trend ${u.trend}">${trendTxt(u.trend)}</span></div>
+      <div>획득 <span>${src.icon} ${src.label}</span></div><div>확률 <span>${u.chance}</span></div></div>
+    </div></div>
+    <h4>✍️ 사인 가치</h4>
+    <div class="signs4">${SIGNS.map(s => `<div class="sbox" style="--sc:${s.color}"><div class="r">${s.role}</div><div class="v">${full(signVal(u,s))}💎</div><div class="m">×${s.mult} + ${full(s.bonus)}</div></div>`).join("")}</div>
+    <h4>📈 레벨별 스탯 <span style="color:var(--muted);font-weight:400;font-size:12px">(만렙까지 총 ${full(total)}💰)</span></h4>
+    <div class="tablewrap"><table><thead><tr><th>레벨</th><th>데미지</th><th>공격 간격</th><th>DPS</th><th>사거리</th><th>비용</th><th>특수</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+  $("#modal").classList.remove("hidden");
+  $("#modal .x").onclick = closeUnit;
 }
-$("#signUnit").oninput = renderSign; renderSign();
+function closeUnit(){ $("#modal").classList.add("hidden"); }
+$("#modal").onclick = e => { if (e.target.id === "modal") closeUnit(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeUnit(); });
+document.addEventListener("click", e => { const el = e.target.closest("[data-u]"); if (el && !e.target.closest(".modal")) openUnit(el.dataset.u); });
 
 // 비교
 const maxDps = Math.max(...UNITS.map(dps)), maxR = Math.max(...UNITS.map(u=>u.lv.range));

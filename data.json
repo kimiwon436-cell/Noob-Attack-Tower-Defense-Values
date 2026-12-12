@@ -443,7 +443,7 @@
       "rarity": "Exclusive",
       "source": "robux",
       "chance": "로벅스 상품 / 번들",
-      "value": 1500,
+      "value": 300,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -460,7 +460,7 @@
       "rarity": "Exclusive",
       "source": "robux",
       "chance": "로벅스 상품 / 번들",
-      "value": 2000,
+      "value": 400,
       "demand": 4,
       "trend": "stable",
       "lv": {

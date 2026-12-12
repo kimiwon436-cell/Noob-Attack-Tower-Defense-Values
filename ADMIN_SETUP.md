@@ -9,19 +9,19 @@
 1. https://github.com/settings/developers → **OAuth Apps** → **New OAuth App**
 2. 입력
    - **Application name**: `NATD Values Admin` (아무거나)
-   - **Homepage URL**: `https://내사이트.pages.dev`
-   - **Authorization callback URL**: `https://내사이트.pages.dev/api/callback`
+   - **Homepage URL**: `https://noob-attack-tower-defense-values.kimiwon436.workers.dev`
+   - **Authorization callback URL**: `https://noob-attack-tower-defense-values.kimiwon436.workers.dev/api/callback`
 3. **Register application** → **Client ID** 를 복사
 4. **Generate a new client secret** → **Client secret** 을 복사 (한 번만 보여요)
 
 > 나중에 `.dev` 같은 내 도메인을 연결하면 위 두 주소도 그 도메인으로 바꿔 주세요.
 
-## 2. Cloudflare Pages 에 키 넣기
-1. Cloudflare 대시보드 → **Workers & Pages** → 이 프로젝트 → **Settings** → **Variables and Secrets**
-2. **Production** 에 두 개 추가
+## 2. Cloudflare 에 키 넣기
+1. Cloudflare 대시보드 → **Workers & Pages** → `noob-attack-tower-defense-values` → **Settings** → **Variables and Secrets**
+2. **+ Add** 로 두 개 추가
    - `GITHUB_CLIENT_ID` = 1번의 Client ID (Type: Text)
    - `GITHUB_CLIENT_SECRET` = 1번의 Client secret (Type: **Secret**)
-3. **Deployments** 탭 → 최신 배포 오른쪽 `⋯` → **Retry deployment** (키를 적용하려면 다시 배포해야 해요)
+3. **Deploy** 를 누르면 바로 적용돼요.
 
 ## 3. 개발자 초대
 GitHub 저장소 → **Settings** → **Collaborators** → **Add people** 로 개발자 GitHub 아이디를 초대합니다.

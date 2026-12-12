@@ -100,7 +100,44 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right
 .sbox .v{font-size:19px;font-weight:900;color:var(--gem);margin-top:4px}
 .sbox .m{font-size:11.5px;color:var(--muted)}
 .mbox table{font-size:13px}
-@media(max-width:600px){.mhead{grid-template-columns:1fr}.signs4{grid-template-columns:1fr 1fr}}
+.drops{display:grid;gap:8px}
+.drop{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#0f1320;border:1px solid var(--line);border-left:4px solid var(--uc);border-radius:12px;padding:10px;cursor:pointer;transition:.15s}
+.drop:hover{border-color:var(--uc)}
+.dimg{width:56px;height:56px;object-fit:contain}
+.dn{font-weight:900}.dr{font-size:12px;font-weight:700}
+.db{height:6px;background:#0a0d18;border-radius:99px;overflow:hidden;margin:6px 0 4px}.db i{display:block;height:100%;background:var(--uc)}
+.dm{font-size:11.5px;color:var(--muted)}
+.dright{text-align:right}.dp{font-size:20px;font-weight:900}.dv{font-size:12px;color:var(--gem);font-weight:700}
+@media(max-width:600px){
+  .wrap{padding:16px 12px 40px}
+  header{align-items:flex-start}
+  .stats{gap:6px}.chip{padding:6px 10px;font-size:12px}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:8px 12px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none;padding:9px 13px;font-size:14px}
+  .tools{gap:6px}.tools input{flex:1 1 100%}.tools select{flex:1 1 calc(50% - 6px)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:12px;border-radius:14px}
+  .name{font-size:14px}.rar{font-size:11px}
+  .tier{width:30px;height:30px;font-size:16px;border-radius:8px}
+  .pic,.pic img{max-height:110px}.pic .emo{font-size:44px}
+  .val{margin:8px 0 6px}.val .n{font-size:21px}
+  .meta{grid-template-columns:1fr;font-size:11.5px;gap:3px}
+  .tags{display:none}
+  .modal{padding:0;align-items:end}
+  .mbox{width:100%;max-height:88vh;border-radius:20px 20px 0 0;padding:16px;border-bottom:0}
+  .mhead{grid-template-columns:110px 1fr;gap:12px}
+  .mhead .pic,.mhead .pic img{max-height:110px}
+  .mbox h2{font-size:19px}
+  .mhead .tags{display:flex}
+  .signs4{grid-template-columns:1fr 1fr}
+  .sbox .v{font-size:16px}
+  .mbox table{font-size:12px}.mbox th,.mbox td{padding:7px 8px;white-space:nowrap}
+  .drop{grid-template-columns:44px 1fr auto;gap:8px;padding:8px}.dimg{width:44px;height:44px}.dp{font-size:17px}
+  .side{min-height:0}.pick select{flex:1 1 100%}
+  .cmpline{grid-template-columns:80px 1fr 56px}
+  th,td{padding:8px 9px}
+}
 footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
 .hidden{display:none!important}
 @media(max-width:760px){.calc,.cmpwrap{grid-template-columns:1fr}.verdict{order:3}}
@@ -270,22 +307,34 @@ $("#itemGrid").innerHTML = ITEMS.map(i => { const rc = RARITY[i.rarity].color, [
     <div class="tags"><span class="tag">📍 ${i.desc}</span><span class="tag">🔨 ${i.use}</span></div></div>`; }).join("");
 
 // 상자
-$("#crateList").innerHTML = CRATES.map(c => {
+const crateEV = c => Math.round(c.drops.reduce((s,d)=>{ const u=UNITS.find(x=>x.name===d.unit); return s + (u?u.value:0)*d.chance/100; },0));
+$("#crateList").className = "grid";
+$("#crateList").innerHTML = CRATES.map(c => { const rc = RARITY[c.rarity].color, [t,tc] = tierOf(c.value);
+  return `<div class="card" data-c="${c.name}" style="--rc:${rc};cursor:pointer"><div class="glow"></div>
+    <div class="top"><div><div class="name">${c.name}</div><div class="rar">${c.rarity} · 유닛 ${c.drops.length}종</div></div><div class="tier" style="background:${tc}">${t}</div></div>
+    <div class="pic">${pic(c)}</div>
+    <div class="val"><span class="n">${full(c.value)}</span><span class="u">💎</span></div>
+    <div class="meta"><div>수요 <span class="demand">${stars(c.demand)}</span></div><div>추세 <span class="trend ${c.trend}">${trendTxt(c.trend)}</span></div></div>
+    <div class="tags"><span class="tag">🎲 기대값 ${full(crateEV(c))}💎</span><span class="tag">👆 눌러서 확률 보기</span></div></div>`; }).join("");
+function openCrate(name){
+  const c = CRATES.find(x => x.name === name); if (!c) return;
   const rc = RARITY[c.rarity].color, [t,tc] = tierOf(c.value);
-  const ev = Math.round(c.drops.reduce((s,d)=>{ const u=UNITS.find(x=>x.name===d.unit); return s + (u?u.value:0)*d.chance/100; },0));
   const rows = c.drops.map(d => { const u = UNITS.find(x=>x.name===d.unit), urc = RARITY[u.rarity].color, avg = Math.round(100/d.chance);
-    return `<tr data-u="${u.name}" style="cursor:pointer"><td>${pic(u,'thumb')}<b>${u.name}</b></td><td><span class="dot" style="background:${urc}"></span>${u.rarity}</td>
-      <td><div class="b" style="height:8px;background:#0d1020;border-radius:99px;overflow:hidden;min-width:90px"><i style="display:block;height:100%;width:${Math.max(2,d.chance)}%;background:${urc}"></i></div></td>
-      <td style="font-weight:900">${d.chance}%</td><td>평균 ${full(avg)}개 (${full(avg*100)}💎)</td><td style="color:var(--gem);font-weight:900">${full(u.value)}💎</td></tr>`; }).join("");
-  return `<div class="card" style="--rc:${rc};display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start"><div class="glow"></div>
-    <div><div class="pic" style="max-height:200px">${pic(c)}</div>
-      <div class="name" style="text-align:center;font-size:20px">${c.name}</div>
-      <div class="val" style="justify-content:center"><span class="n">${full(c.value)}</span><span class="u">💎</span><span class="tier" style="background:${tc};width:auto;height:auto;padding:2px 10px;font-size:16px;margin-left:8px">${t}</span></div>
-      <div class="meta"><div>수요 <span class="demand">${stars(c.demand)}</span></div><div>추세 <span class="trend ${c.trend}">${trendTxt(c.trend)}</span></div></div>
-      <div class="tags"><span class="tag">🛒 ${c.price}</span><span class="tag">🎲 1개 기대값 ${full(ev)}💎</span></div></div>
-    <div class="tablewrap"><table><thead><tr><th>유닛</th><th>등급</th><th>확률</th><th></th><th>나오려면</th><th>가치</th></tr></thead><tbody>${rows}</tbody></table>
-      <div style="color:var(--muted);font-size:12.5px;margin-top:8px">유닛을 누르면 스탯과 사인 가치를 볼 수 있어요.</div></div>
-  </div>`; }).join("");
+    return `<div class="drop" data-u="${u.name}" style="--uc:${urc}">${pic(u,'dimg')}<div class="dinfo"><div class="dn">${u.name}</div><div class="dr" style="color:${urc}">${u.rarity}</div>
+      <div class="db"><i style="width:${Math.max(2,d.chance)}%"></i></div><div class="dm">평균 ${full(avg)}개 · ${full(avg*100)}💎</div></div>
+      <div class="dright"><div class="dp">${d.chance}%</div><div class="dv">${full(u.value)}💎</div></div></div>`; }).join("");
+  $("#modal").innerHTML = `<div class="mbox" style="--rc:${rc}"><button class="x" aria-label="닫기">✕</button>
+    <div class="mhead"><div class="pic">${pic(c)}</div><div>
+      <div class="rar">${c.rarity} · 상자</div><h2>${c.name}</h2>
+      <div class="val"><span class="n">${full(c.value)}</span><span class="u">💎</span><span class="tier" style="background:${tc};width:auto;height:auto;padding:2px 10px;font-size:16px;margin-left:8px">${t}</span></div>
+      <div class="meta"><div>수요 <span class="demand">${stars(c.demand)}</span></div><div>추세 <span class="trend ${c.trend}">${trendTxt(c.trend)}</span></div>
+      <div>1개 기대값 <span>${full(crateEV(c))}💎</span></div><div>나오는 유닛 <span>${c.drops.length}종</span></div></div>
+      <div class="tags"><span class="tag">🛒 ${c.price}</span></div>
+    </div></div>
+    <h4>🎲 나오는 유닛 <span style="color:var(--muted);font-weight:400;font-size:12px">(누르면 유닛 정보)</span></h4>
+    <div class="drops">${rows}</div></div>`;
+  $("#modal").classList.remove("hidden"); document.body.style.overflow="hidden"; $("#modal .x").onclick = closeUnit;
+}
 
 // 사인
 $("#signGrid").innerHTML = SIGNS.map(s => `<div class="card sign" style="--rc:${s.color}"><div class="glow"></div>
@@ -314,13 +363,15 @@ function openUnit(name){
     <h4>📈 레벨별 스탯 <span style="color:var(--muted);font-weight:400;font-size:12px">(만렙까지 총 ${full(total)}💰)</span></h4>
     <div class="tablewrap"><table><thead><tr><th>레벨</th><th>데미지</th><th>공격 간격</th><th>DPS</th><th>사거리</th><th>비용</th><th>특수</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
-  $("#modal").classList.remove("hidden");
+  $("#modal").classList.remove("hidden"); document.body.style.overflow="hidden";
   $("#modal .x").onclick = closeUnit;
 }
-function closeUnit(){ $("#modal").classList.add("hidden"); }
+function closeUnit(){ $("#modal").classList.add("hidden"); document.body.style.overflow=""; }
 $("#modal").onclick = e => { if (e.target.id === "modal") closeUnit(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeUnit(); });
-document.addEventListener("click", e => { const el = e.target.closest("[data-u]"); if (el && !e.target.closest(".modal")) openUnit(el.dataset.u); });
+document.addEventListener("click", e => { if (e.target.closest(".x")) return;
+  const c = e.target.closest("[data-c]"); if (c && !e.target.closest(".modal")) return openCrate(c.dataset.c);
+  const el = e.target.closest("[data-u]"); if (el) openUnit(el.dataset.u); });
 
 // 비교
 const maxDps = Math.max(...UNITS.map(dps)), maxR = Math.max(...UNITS.map(u=>u.lv.range));

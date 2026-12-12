@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 · Noob Attack Tower Defense Values</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d14;--panel:#131725;--panel2:#1a1f31;--line:#262c44;--text:#e9ecf5;--muted:#8a92ad;--accent:#ffd447;--gem:#5ee1ff;--win:#3ddc84;--lose:#ff5c6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 120px}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:var(--muted);font-size:13.5px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.btn{background:var(--accent);color:#221a00;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who{display:flex;gap:10px;align-items:center}
+.who img{width:32px;height:32px;border-radius:50%}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+nav button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+nav button.on{background:var(--accent);color:#221a00;border-color:transparent}
+.tablewrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--panel2);color:var(--muted)}
+td img{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:8px}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;width:100%;min-width:70px}
+input[type=number]{width:110px}
+tr.changed td{background:#2a2410}
+tr.changed input,tr.changed select{border-color:var(--accent)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0f1320ee;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:12px 16px}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar input{flex:1 1 260px;width:auto}
+.msg{font-size:13.5px;margin-top:10px}
+.ok{color:var(--win)}.err{color:var(--lose)}
+.hidden{display:none!important}
+a{color:var(--gem)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 가치 관리자</h1>
+  <div class="sub">저장소에 쓰기 권한이 있는 개발자만 저장할 수 있어요. 저장하면 1~2분 뒤 사이트에 반영됩니다. · <a href="../">← 가치표로</a></div>
+
+  <div class="box" id="login">
+    <div class="row"><button class="btn" id="loginBtn">GitHub로 로그인</button><span class="sub">팝업이 막히면 팝업 허용 후 다시 눌러 주세요.</span></div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="editor" class="hidden">
+    <div class="box row" style="justify-content:space-between">
+      <div class="who"><img id="avatar" alt=""><div><b id="uname"></b><div class="sub" id="perm"></div></div></div>
+      <div class="row"><button class="btn ghost" id="reload">다시 불러오기</button><button class="btn ghost" id="logout">로그아웃</button></div>
+    </div>
+    <nav id="tabs">
+      <button data-t="UNITS" class="on">🧍 유닛</button>
+      <button data-t="ITEMS">🎁 아이템</button>
+      <button data-t="CRATES">📦 상자</button>
+      <button data-t="SIGNS">✍️ 사인</button>
+    </nav>
+    <div class="row" style="margin-bottom:10px"><input id="q" placeholder="이름 검색…" style="max-width:280px"></div>
+    <div class="tablewrap" id="table"></div>
+  </div>
+</div>
+
+<div class="bar hidden" id="bar"><div class="in">
+  <b id="count">변경 0개</b>
+  <input id="note" placeholder="변경 이유 (선택) 예: 수요 상승 반영">
+  <button class="btn ghost" id="undo">되돌리기</button>
+  <button class="btn" id="save">저장</button>
+</div><div class="msg" id="saveMsg" style="max-width:1100px;margin:6px auto 0"></div></div>
+
+<script>
+const REPO = "kimiwon436-cell/Noob-Attack-Tower-Defense-Values";
+const BRANCH = "main";
+const FILE = "data.json";
+const $ = s => document.querySelector(s);
+let token = sessionStorage.getItem("ntd_token") || "";
+let user = null, data = null, orig = null, sha = null, tab = "UNITS";
+
+const gh = (path, opt = {}) => fetch("https://api.github.com" + path, {
+  ...opt, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opt.headers || {}) }
+}).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || r.status); return j; });
+
+const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+const b64encode = s => { const b = new TextEncoder().encode(s); let t = ""; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(t); };
+
+// 로그인
+$("#loginBtn").onclick = () => {
+  const w = 600, h = 700;
+  window.open("/api/auth", "ntd-login", `width=${w},height=${h},left=${(screen.width - w) / 2},top=${(screen.height - h) / 2}`);
+};
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "ntd-auth") return;
+  if (e.data.error) { $("#loginMsg").innerHTML = `<span class="err">${e.data.error}</span>`; return; }
+  token = e.data.token; sessionStorage.setItem("ntd_token", token); start();
+});
+$("#logout").onclick = () => { sessionStorage.removeItem("ntd_token"); location.reload(); };
+$("#reload").onclick = () => { if (!dirty() || confirm("저장 안 한 변경이 사라져요. 다시 불러올까요?")) load(); };
+
+async function start() {
+  try {
+    user = await gh("/user");
+    const repo = await gh("/repos/" + REPO);
+    if (!repo.permissions || !repo.permissions.push) {
+      $("#loginMsg").innerHTML = `<span class="err">${user.login} 계정은 이 저장소에 쓰기 권한이 없어요. 저장소 주인에게 Collaborator 초대를 받아야 해요.</span>`;
+      sessionStorage.removeItem("ntd_token"); return;
+    }
+    $("#avatar").src = user.avatar_url; $("#uname").textContent = user.login; $("#perm").textContent = "쓰기 권한 있음 ✅";
+    $("#login").classList.add("hidden"); $("#editor").classList.remove("hidden"); $("#bar").classList.remove("hidden");
+    await load();
+  } catch (err) {
+    sessionStorage.removeItem("ntd_token");
+    $("#loginMsg").innerHTML = `<span class="err">로그인 확인 실패: ${err.message}</span>`;
+  }
+}
+
+async function load() {
+  const f = await gh(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`);
+  sha = f.sha; orig = JSON.parse(b64decode(f.content)); data = structuredClone(orig);
+  $("#saveMsg").textContent = ""; render();
+}
+
+// 편집할 칸
+const FIELDS = {
+  UNITS:  [["value","가치 💎","num"],["demand","수요 1~5","demand"],["trend","추세","trend"],["chance","확률/획득","text"]],
+  ITEMS:  [["value","가치 💎","num"],["demand","수요 1~5","demand"],["trend","추세","trend"],["desc","설명","text"]],
+  CRATES: [["value","가치 💎","num"],["demand","수요 1~5","demand"],["trend","추세","trend"],["price","가격","text"]],
+  SIGNS:  [["mult","배율 ×","num"],["bonus","최소 가산 💎","num"],["note","설명","text"]],
+};
+const imgOf = (t, x) => t === "UNITS" ? `../images/units/${x.name}.png` : t === "ITEMS" ? `../images/items/${x.name}.png` : t === "CRATES" ? `../images/crates/${x.name}.png` : "";
+const label = x => x.name || x.role;
+
+function input(t, i, [k, , type]) {
+  const v = data[t][i][k] ?? "";
+  if (type === "demand") return `<select data-i="${i}" data-k="${k}" data-n>${[1,2,3,4,5].map(n => `<option ${n == v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  if (type === "trend") return `<select data-i="${i}" data-k="${k}">${[["up","▲ 상승"],["stable","■ 안정"],["down","▼ 하락"]].map(([a,b]) => `<option value="${a}" ${a === v ? "selected" : ""}>${b}</option>`).join("")}</select>`;
+  if (type === "num") return `<input type="number" step="any" min="0" data-i="${i}" data-k="${k}" data-n value="${v}">`;
+  return `<input data-i="${i}" data-k="${k}" value="${String(v).replace(/"/g, "&quot;")}">`;
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase(), f = FIELDS[tab];
+  const rows = data[tab].map((x, i) => ({ x, i })).filter(({ x }) => !q || label(x).toLowerCase().includes(q));
+  $("#table").innerHTML = `<table><thead><tr><th>이름</th>${tab === "UNITS" ? "<th>등급</th>" : ""}${f.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(({ x, i }) => `<tr data-row="${i}" class="${changed(tab, i) ? "changed" : ""}"><td>${imgOf(tab, x) ? `<img src="${imgOf(tab, x)}" alt="" onerror="this.remove()">` : ""}<b>${label(x)}</b></td>${tab === "UNITS" ? `<td>${x.rarity}</td>` : ""}${f.map(c => `<td>${input(tab, i, c)}</td>`).join("")}</tr>`).join("")
+  }</tbody></table>`;
+  $("#table").querySelectorAll("input,select").forEach(el => el.oninput = () => {
+    const i = +el.dataset.i, k = el.dataset.k;
+    let v = el.value;
+    if (el.hasAttribute("data-n")) { v = Number(v); if (!isFinite(v) || v < 0) { el.style.borderColor = "var(--lose)"; return; } }
+    el.style.borderColor = "";
+    data[tab][i][k] = v;
+    el.closest("tr").classList.toggle("changed", changed(tab, i));
+    updateCount();
+  });
+  updateCount();
+}
+
+const changed = (t, i) => JSON.stringify(data[t][i]) !== JSON.stringify(orig[t][i]);
+function changes() {
+  const list = [];
+  for (const t of Object.keys(FIELDS)) data[t].forEach((x, i) => {
+    for (const [k, l] of FIELDS[t]) if (x[k] !== orig[t][i][k]) list.push(`${label(x)} ${l}: ${orig[t][i][k]} → ${x[k]}`);
+  });
+  return list;
+}
+const dirty = () => changes().length > 0;
+function updateCount() { const n = changes().length; $("#count").textContent = `변경 ${n}개`; $("#save").disabled = n === 0; }
+
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); tab = b.dataset.t; render();
+});
+$("#q").oninput = render;
+$("#undo").onclick = () => { if (confirm("저장 안 한 변경을 모두 되돌릴까요?")) { data = structuredClone(orig); render(); } };
+
+$("#save").onclick = async () => {
+  const list = changes(); if (!list.length) return;
+  if (!confirm(`${list.length}개를 저장할까요?\n\n${list.slice(0, 15).join("\n")}${list.length > 15 ? "\n…" : ""}`)) return;
+  $("#save").disabled = true; $("#saveMsg").textContent = "저장 중…";
+  try {
+    data.META.updated = new Date().toISOString().slice(0, 10);
+    const note = $("#note").value.trim();
+    const msg = `Update values (${list.length})${note ? ": " + note : ""}\n\n${list.join("\n")}\n\nEdited by ${user.login} via /admin`;
+    const r = await gh(`/repos/${REPO}/contents/${FILE}`, { method: "PUT", body: JSON.stringify({ message: msg, content: b64encode(JSON.stringify(data, null, 2) + "\n"), sha, branch: BRANCH }) });
+    sha = r.content.sha; orig = structuredClone(data); $("#note").value = "";
+    $("#saveMsg").innerHTML = `<span class="ok">✅ 저장했어요! 1~2분 뒤 사이트에 반영돼요.</span>`;
+    render();
+  } catch (err) {
+    $("#saveMsg").innerHTML = `<span class="err">저장 실패: ${err.message}${/sha|match/i.test(err.message) ? " — 다른 사람이 먼저 저장했어요. '다시 불러오기' 후 다시 고쳐 주세요." : ""}</span>`;
+    $("#save").disabled = false;
+  }
+};
+window.addEventListener("beforeunload", e => { if (data && dirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+if (token) start();
+</script>
+</body>
+</html>

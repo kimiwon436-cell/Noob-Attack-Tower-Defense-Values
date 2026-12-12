@@ -224,8 +224,9 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
   <footer>가치는 거래 참고용 추정치이며 게임 업데이트·유저 수요에 따라 바뀔 수 있습니다.<br>Data updated <span id="upd"></span></footer>
 </div>
 
-<script src="data.js"></script>
 <script>
+fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(D => {
+const { META, SOURCES, RARITY, UNITS, ITEMS, CRATES, SIGNS, LEVELS } = D;
 const $ = s => document.querySelector(s);
 const fmt = n => n >= 1000 ? (n/1000).toFixed(n%1000===0?0:1)+"K" : String(n);
 const full = n => n.toLocaleString("en-US");
@@ -432,6 +433,7 @@ $("#guide").innerHTML = `
 <b style="color:var(--text)">6. 사인</b> — 유닛 가치 × 역할 배율 + 최소 가산. 사인은 유닛마다 한 번만 받을 수 있는 한정품이에요.<br><br>
 <b style="color:var(--text)">🏷️ 티어</b> — S+ 10,000💎 이상 · S 1,000+ · A 400+ · B 50+ · C 10+ · D 그 이하<br>
 <b style="color:var(--text)">🤝 거래 판정</b> — 양쪽 차이가 10% 이내면 FAIR, 받는 쪽이 더 크면 WIN, 적으면 LOSE.`;
+}).catch(e => { document.querySelector(".wrap").insertAdjacentHTML("afterbegin", `<div class="note">데이터를 불러오지 못했어요: ${e}</div>`); });
 </script>
 </body>
 </html>

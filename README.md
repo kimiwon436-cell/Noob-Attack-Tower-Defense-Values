@@ -31,9 +31,12 @@
 | Partner | ×1.8 | +300💎 |
 
 ## 수정하는 법
-가치는 모두 [`data.js`](data.js) 에 있습니다. `value`, `demand`(1~5), `trend`(`up`/`stable`/`down`) 만 바꾸면 페이지가 자동으로 갱신됩니다.
+가치는 모두 [`data.json`](data.json) 에 있습니다 (관리자 페이지 `/admin` 에서도 수정 가능). `value`, `demand`(1~5), `trend`(`up`/`stable`/`down`) 만 바꾸면 페이지가 자동으로 갱신됩니다.
 
 ## 보기
 `index.html` 을 브라우저로 열거나, 저장소 Settings → Pages 에서 `main` 브랜치를 켜면 웹사이트로 볼 수 있습니다.
 
 > 가치는 거래 참고용 추정치이며 업데이트와 수요에 따라 바뀔 수 있습니다.
+
+## 관리자 페이지
+개발자 전용 가치 수정 페이지 `/admin` 설정 방법은 [ADMIN_SETUP.md](ADMIN_SETUP.md) 를 보세요.

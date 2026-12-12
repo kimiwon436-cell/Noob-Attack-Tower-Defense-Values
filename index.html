@@ -364,7 +364,7 @@ function openUnit(name){
     <div class="signs4">${SIGNS.map(s => `<div class="sbox" style="--sc:${s.color}"><div class="r">${s.role}</div><div class="v">${full(signVal(u,s))}💎</div><div class="m">×${s.mult} + ${full(s.bonus)}</div></div>`).join("")}</div>
     <h4>📈 레벨별 스탯 <span style="color:var(--muted);font-weight:400;font-size:12px">(만렙까지 총 ${full(total)}💰)</span></h4>
     <div class="tablewrap"><table><thead><tr><th>레벨</th><th>데미지</th><th>공격 간격</th><th>DPS</th><th>사거리</th><th>비용</th><th>특수</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${(ATTACKS[u.name]||[]).length ? `<h4>⚔️ 공격별 상세 <span style="color:var(--muted);font-weight:400;font-size:12px">(공격 ${ATTACKS[u.name].length}개)</span></h4>` + ATTACKS[u.name].map(a => `<div class="atk"><div class="an">${a.name}</div><div class="ad">${a.desc}</div>
+    ${(ATTACKS[u.name]||[]).length ? `<h4>⚔️ 두 번째 공격 <span style="color:var(--muted);font-weight:400;font-size:12px">(첫 번째 공격은 위 표)</span></h4>` + ATTACKS[u.name].map(a => `<div class="atk"><div class="an">${a.name}</div><div class="ad">${a.desc}</div>
       <div class="tablewrap"><table><thead><tr><th>레벨</th><th>데미지</th><th>공격 간격</th><th>DPS</th><th>사거리</th><th>특수</th></tr></thead><tbody>${a.levels.map(([lv,dm,cd,rg,ex]) => `<tr><td>Lv${lv}</td><td>${full(dm)}</td><td>${cd}초</td><td>${full(Math.round(dm/cd))}</td><td>${rg}</td><td>${ex||"-"}</td></tr>`).join("")}</tbody></table></div></div>`).join("") : ""}
   </div>`;
   $("#modal").classList.remove("hidden"); document.body.style.overflow="hidden";

@@ -1,4 +1,4 @@
-# 🧱 Noob Tower Values
+# 🧱 Noob Attack Tower Defense Values
 
 **뉴비 공격 타워 방어** 유닛 · 아이템 · 사인 가치표입니다.
 

@@ -37,3 +37,22 @@ GitHub 저장소 → **Settings** → **Collaborators** → **Add people** 로 �
 - 로그인 토큰은 브라우저 탭을 닫으면 사라집니다 (저장하지 않음).
 - Client secret 은 Cloudflare 에만 넣고 다른 곳(코드, 채팅 등)에 올리지 마세요.
 - 개발자가 그만두면 Collaborators 에서 빼면 바로 저장이 막혀요.
+
+## (선택) 비밀번호로 로그인
+GitHub 계정 없이 비밀번호만으로 `/admin` 에 들어가게 하려면 Cloudflare **Variables and Secrets** 에 3개를 더 넣습니다 (모두 Type: **Secret**).
+
+| 이름 | 값 |
+|---|---|
+| `ADMIN_PASSWORD` | 관리자 비밀번호 (길고 어렵게) |
+| `SESSION_SECRET` | 아무 긴 문자열 (예: 키보드로 막 친 40글자) |
+| `GITHUB_TOKEN` | 아래에서 만든 토큰 |
+
+**GITHUB_TOKEN 만들기**
+1. https://github.com/settings/personal-access-tokens/new (Fine-grained token)
+2. **Repository access** → Only select repositories → `Noob-Attack-Tower-Defense-Values`
+3. **Permissions** → Repository permissions → **Contents: Read and write**
+4. Generate → 토큰 복사 → Cloudflare 에 붙여넣기
+
+- 비밀번호 로그인은 8시간 동안 유지되고, 5번 틀리면 10분간 막힙니다.
+- 비밀번호로 저장한 변경은 Commits 에 "Edited with admin password" 로 남아요 (누군지는 안 남음).
+- 비밀번호를 아는 사람은 누구나 저장할 수 있으니, 개발자가 바뀌면 `ADMIN_PASSWORD` 를 바꿔 주세요.

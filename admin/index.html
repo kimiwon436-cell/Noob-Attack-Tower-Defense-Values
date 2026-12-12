@@ -48,6 +48,8 @@ a{color:var(--gem)}
 
   <div class="box" id="login">
     <div class="row"><button class="btn" id="loginBtn">GitHub로 로그인</button><span class="sub">팝업이 막히면 팝업 허용 후 다시 눌러 주세요.</span></div>
+    <div class="sub" style="margin:14px 0 8px">또는 관리자 비밀번호</div>
+    <form class="row" id="pwForm"><input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" style="max-width:240px"><button class="btn ghost">비밀번호로 로그인</button></form>
     <div class="msg" id="loginMsg"></div>
   </div>
 
@@ -80,6 +82,9 @@ const BRANCH = "main";
 const FILE = "data.json";
 const $ = s => document.querySelector(s);
 let token = sessionStorage.getItem("ntd_token") || "";
+let pwSession = sessionStorage.getItem("ntd_pw") || "";
+const api = (op, opt = {}) => fetch("/api/pw/" + op, { ...opt, headers: { "Content-Type": "application/json", Authorization: "Bearer " + pwSession } })
+  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
 let user = null, data = null, orig = null, sha = null, tab = "UNITS";
 
 const gh = (path, opt = {}) => fetch("https://api.github.com" + path, {
@@ -99,7 +104,24 @@ window.addEventListener("message", e => {
   if (e.data.error) { $("#loginMsg").innerHTML = `<span class="err">${e.data.error}</span>`; return; }
   token = e.data.token; sessionStorage.setItem("ntd_token", token); start();
 });
-$("#logout").onclick = () => { sessionStorage.removeItem("ntd_token"); location.reload(); };
+$("#logout").onclick = () => { sessionStorage.removeItem("ntd_token"); sessionStorage.removeItem("ntd_pw"); location.reload(); };
+$("#pwForm").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const j = await fetch("/api/pw/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) })
+      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
+    pwSession = j.session; sessionStorage.setItem("ntd_pw", pwSession); $("#pw").value = ""; startPw();
+  } catch (err) { $("#loginMsg").innerHTML = `<span class="err">${err.message}</span>`; }
+};
+function showEditor(name, avatar, perm) {
+  if (avatar) $("#avatar").src = avatar; else $("#avatar").style.display = "none";
+  $("#uname").textContent = name; $("#perm").textContent = perm;
+  $("#login").classList.add("hidden"); $("#editor").classList.remove("hidden"); $("#bar").classList.remove("hidden");
+}
+async function startPw() {
+  try { user = { login: "admin (password)" }; showEditor("관리자", "", "비밀번호 로그인 ✅"); await load(); }
+  catch (err) { sessionStorage.removeItem("ntd_pw"); pwSession = ""; location.reload(); }
+}
 $("#reload").onclick = () => { if (!dirty() || confirm("저장 안 한 변경이 사라져요. 다시 불러올까요?")) load(); };
 
 async function start() {
@@ -120,7 +142,7 @@ async function start() {
 }
 
 async function load() {
-  const f = await gh(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`);
+  const f = pwSession ? await api("load") : await gh(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`);
   sha = f.sha; orig = JSON.parse(b64decode(f.content)); data = structuredClone(orig);
   $("#saveMsg").textContent = ""; render();
 }
@@ -186,8 +208,9 @@ $("#save").onclick = async () => {
     data.META.updated = new Date().toISOString().slice(0, 10);
     const note = $("#note").value.trim();
     const msg = `Update values (${list.length})${note ? ": " + note : ""}\n\n${list.join("\n")}\n\nEdited by ${user.login} via /admin`;
-    const r = await gh(`/repos/${REPO}/contents/${FILE}`, { method: "PUT", body: JSON.stringify({ message: msg, content: b64encode(JSON.stringify(data, null, 2) + "\n"), sha, branch: BRANCH }) });
-    sha = r.content.sha; orig = structuredClone(data); $("#note").value = "";
+    const content = b64encode(JSON.stringify(data, null, 2) + "\n");
+    if (pwSession) sha = (await api("save", { method: "POST", body: JSON.stringify({ message: msg, content, sha }) })).sha;
+    else sha = (await gh(`/repos/${REPO}/contents/${FILE}`, { method: "PUT", body: JSON.stringify({ message: msg, content, sha, branch: BRANCH }) })).content.sha; orig = structuredClone(data); $("#note").value = "";
     $("#saveMsg").innerHTML = `<span class="ok">✅ 저장했어요! 1~2분 뒤 사이트에 반영돼요.</span>`;
     render();
   } catch (err) {
@@ -197,7 +220,7 @@ $("#save").onclick = async () => {
 };
 window.addEventListener("beforeunload", e => { if (data && dirty()) { e.preventDefault(); e.returnValue = ""; } });
 
-if (token) start();
+if (pwSession) startPw(); else if (token) start();
 </script>
 </body>
 </html>

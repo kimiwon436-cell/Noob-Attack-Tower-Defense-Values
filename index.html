@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뉴비 공격 타워 방어 — 가치표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d14; --panel:#131725; --panel2:#1a1f31; --line:#262c44;
+  --text:#e9ecf5; --muted:#8a92ad; --accent:#ffd447; --gem:#5ee1ff;
+  --win:#3ddc84; --lose:#ff5c6c; --fair:#ffd447;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;
+  background-image:radial-gradient(1200px 600px at 10% -10%,#1d2a55 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1d4f 0%,transparent 55%);
+  background-attachment:fixed;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{font-family:"Lilita One","Noto Sans KR",sans-serif;font-size:clamp(30px,5vw,48px);margin:0;letter-spacing:.5px;
+  background:linear-gradient(90deg,#ffe27a,#ff9a3c 45%,#ff5cae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin-top:6px;font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:13px}
+.chip b{color:var(--gem)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+nav button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;transition:.15s}
+nav button:hover{border-color:#3a4366}
+nav button.on{background:linear-gradient(180deg,#ffd447,#ffb020);color:#221a00;border-color:transparent}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;min-width:0}
+.tools input{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;overflow:hidden;transition:.15s}
+.card:hover{transform:translateY(-2px);border-color:var(--rc)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--rc)}
+.card .glow{position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--rc);opacity:.08;filter:blur(10px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-weight:900;font-size:17px;line-height:1.25}
+.rar{font-size:12px;font-weight:700;color:var(--rc);margin-top:3px}
+.tier{font-family:"Lilita One",sans-serif;font-size:22px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;color:#111}
+.val{margin:14px 0 10px;display:flex;align-items:baseline;gap:6px}
+.val .n{font-size:28px;font-weight:900;color:var(--gem)}
+.val .u{color:var(--muted);font-size:13px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12.5px}
+.meta div{color:var(--muted)} .meta span{color:var(--text);font-weight:500}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tag{font-size:11.5px;background:#0f1320;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:#c7cde2}
+.demand{letter-spacing:1px;color:var(--accent)}
+.trend.up{color:var(--win)} .trend.down{color:var(--lose)} .trend.stable{color:var(--muted)}
+.bar{height:6px;background:#0d1020;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rc),#fff6)}
+.section-title{font-size:20px;font-weight:900;margin:26px 0 10px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.7;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--panel2);color:var(--muted);font-weight:700;cursor:pointer;user-select:none;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tablewrap{overflow-x:auto;border-radius:14px}
+.signrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sign .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:900;color:#111;font-size:13px}
+.calc{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:240px}
+.side h3{margin:0 0 10px;font-size:15px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pick select{flex:1 1 150px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit}
+.pick button,.btn{background:#ffd447;color:#221a00;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:900;cursor:pointer}
+.list .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13px}
+.list .row button{background:none;border:0;color:var(--lose);cursor:pointer;font-size:15px}
+.sum{margin-top:10px;font-weight:900;color:var(--gem);font-size:18px}
+.verdict{align-self:center;text-align:center;min-width:120px}
+.verdict .big{font-family:"Lilita One",sans-serif;font-size:40px}
+.verdict .diff{color:var(--muted);font-size:13px}
+.cmpwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.cmp select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;margin-bottom:12px}
+.cmpline{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.cmpline .b{height:10px;background:#0d1020;border-radius:99px;overflow:hidden}
+.cmpline .b i{display:block;height:100%}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
+.hidden{display:none!important}
+@media(max-width:760px){.calc,.cmpwrap{grid-template-columns:1fr}.verdict{order:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>NOOB TOWER VALUES</h1>
+      <div class="sub">뉴비 공격 타워 방어 · 유닛 / 아이템 / 사인 가치표 · 단위 💎 젬</div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="units" class="on">🧍 유닛</button>
+    <button data-tab="items">🎁 아이템</button>
+    <button data-tab="signs">✍️ 사인</button>
+    <button data-tab="compare">⚖️ 유닛 비교</button>
+    <button data-tab="trade">🤝 거래 계산기</button>
+    <button data-tab="guide">📘 기준</button>
+  </nav>
+
+  <!-- 유닛 -->
+  <section id="tab-units">
+    <div class="tools">
+      <input id="q" placeholder="유닛 이름 검색…">
+      <select id="fRarity"><option value="">모든 등급</option></select>
+      <select id="fSource"><option value="">모든 획득처</option></select>
+      <select id="sort">
+        <option value="value">가치 높은 순</option>
+        <option value="dps">DPS 높은 순</option>
+        <option value="rarity">등급 순</option>
+        <option value="name">이름 순</option>
+      </select>
+      <select id="view"><option value="card">카드</option><option value="table">표</option></select>
+    </div>
+    <div id="unitGrid" class="grid"></div>
+    <div id="unitTable" class="tablewrap hidden"></div>
+  </section>
+
+  <!-- 아이템 -->
+  <section id="tab-items" class="hidden">
+    <div id="itemGrid" class="grid"></div>
+  </section>
+
+  <!-- 사인 -->
+  <section id="tab-signs" class="hidden">
+    <div class="note">사인 유닛 가치 = <b>유닛 가치 × 배율 + 최소 가산</b>. 사인은 유닛마다 한 번만 받을 수 있는 한정품이라, 낮은 유닛이어도 최소 가산이 붙습니다. 사인한 사람의 이름이 아니라 <b>역할</b>로만 구분합니다.</div>
+    <div class="signrow" id="signGrid" style="margin-top:14px"></div>
+    <div class="section-title">사인 유닛 가치 미리보기</div>
+    <div class="tools"><select id="signUnit"></select></div>
+    <div class="tablewrap" id="signTable"></div>
+  </section>
+
+  <!-- 비교 -->
+  <section id="tab-compare" class="hidden">
+    <div class="cmpwrap">
+      <div class="cmp"><select id="cmpA"></select><div id="cmpAbody"></div></div>
+      <div class="cmp"><select id="cmpB"></select><div id="cmpBbody"></div></div>
+    </div>
+  </section>
+
+  <!-- 거래 -->
+  <section id="tab-trade" class="hidden">
+    <div class="calc">
+      <div class="side" data-side="A"><h3>📤 내가 주는 것</h3><div class="pick"></div><div class="list"></div><div class="sum"></div></div>
+      <div class="verdict" id="verdict"><div class="big">-</div><div class="diff"></div></div>
+      <div class="side" data-side="B"><h3>📥 내가 받는 것</h3><div class="pick"></div><div class="list"></div><div class="sum"></div></div>
+    </div>
+  </section>
+
+  <!-- 기준 -->
+  <section id="tab-guide" class="hidden">
+    <div class="note" id="guide"></div>
+  </section>
+
+  <footer>가치는 거래 참고용 추정치이며 게임 업데이트·유저 수요에 따라 바뀔 수 있습니다.<br>Data updated <span id="upd"></span></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => n >= 1000 ? (n/1000).toFixed(n%1000===0?0:1)+"K" : String(n);
+const full = n => n.toLocaleString("en-US");
+const dps = u => u.lv.cd > 0 && u.lv.dmg > 0 && u.role !== "서포트" ? Math.round(u.lv.dmg / u.lv.cd) : 0;
+const maxV = Math.max(...UNITS.map(u => u.value));
+const tierOf = v => v >= 10000 ? ["S+","#ff3b6b"] : v >= 1000 ? ["S","#ff8a3c"] : v >= 400 ? ["A","#ffd447"] : v >= 50 ? ["B","#7dff7a"] : v >= 10 ? ["C","#5ee1ff"] : ["D","#9aa3bd"];
+const trendTxt = t => t === "up" ? "▲ 상승" : t === "down" ? "▼ 하락" : "■ 안정";
+const stars = d => "★".repeat(d) + "☆".repeat(5-d);
+const ALL = [...UNITS.map(u=>({...u,kind:"unit"})), ...ITEMS.map(i=>({...i,kind:"item"}))];
+
+// 상단 요약
+$("#stats").innerHTML = `
+  <div class="chip">평균 보유 <b>${META.avgGems[0]}~${META.avgGems[1]}💎</b></div>
+  <div class="chip">Core Crate <b>${META.crateGemPrice}💎</b></div>
+  <div class="chip">유닛 <b>${UNITS.length}</b> · 아이템 <b>${ITEMS.length}</b></div>`;
+$("#upd").textContent = META.updated;
+
+// 탭
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section[id^=tab-]").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + b.dataset.tab));
+});
+
+// 필터 옵션
+Object.keys(RARITY).forEach(r => $("#fRarity").insertAdjacentHTML("beforeend", `<option>${r}</option>`));
+Object.entries(SOURCES).forEach(([k,s]) => $("#fSource").insertAdjacentHTML("beforeend", `<option value="${k}">${s.icon} ${s.label}</option>`));
+
+function avgDays(v){ // 평균 유저(250💎) 기준 몇 배
+  const r = v / ((META.avgGems[0]+META.avgGems[1])/2);
+  return r < 1 ? "평균 보유 젬 이하" : `평균 보유 젬의 ${r >= 10 ? Math.round(r) : r.toFixed(1)}배`;
+}
+
+function unitCard(u){
+  const rc = RARITY[u.rarity].color, [t,tc] = tierOf(u.value), src = SOURCES[u.source], d = dps(u);
+  const pct = Math.max(3, Math.sqrt(u.value / maxV) * 100);
+  return `<div class="card" style="--rc:${rc}"><div class="glow"></div>
+    <div class="top"><div><div class="name">${u.name}</div><div class="rar">${u.rarity} · ${u.role||""}</div></div>
+      <div class="tier" style="background:${tc}">${t}</div></div>
+    <div class="val"><span class="n">${full(u.value)}</span><span class="u">💎</span></div>
+    <div class="meta">
+      <div>수요 <span class="demand">${stars(u.demand)}</span></div>
+      <div>추세 <span class="trend ${u.trend}">${trendTxt(u.trend)}</span></div>
+      <div>만렙 <span>Lv.${u.lv.max}</span></div>
+      <div>DPS <span>${d ? full(d) : "-"}</span></div>
+      <div>사거리 <span>${u.lv.range || "-"}</span></div>
+      <div>공속 <span>${u.lv.cd ? u.lv.cd + "초" : "-"}</span></div>
+    </div>
+    <div class="tags"><span class="tag">${src.icon} ${src.label}</span><span class="tag">🎯 ${u.chance}</span>${u.lv.extra?`<span class="tag">✨ ${u.lv.extra}</span>`:""}<span class="tag">📊 ${avgDays(u.value)}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+  </div>`;
+}
+
+function renderUnits(){
+  const q = $("#q").value.trim().toLowerCase(), fr = $("#fRarity").value, fs = $("#fSource").value, so = $("#sort").value;
+  let list = UNITS.filter(u => (!q || u.name.toLowerCase().includes(q)) && (!fr || u.rarity === fr) && (!fs || u.source === fs));
+  const by = { value:(a,b)=>b.value-a.value, dps:(a,b)=>dps(b)-dps(a), rarity:(a,b)=>RARITY[b.rarity].order-RARITY[a.rarity].order||b.value-a.value, name:(a,b)=>a.name.localeCompare(b.name) };
+  list.sort(by[so]);
+  const asTable = $("#view").value === "table";
+  $("#unitGrid").classList.toggle("hidden", asTable); $("#unitTable").classList.toggle("hidden", !asTable);
+  if (!asTable) { $("#unitGrid").innerHTML = list.map(unitCard).join("") || `<div class="note">검색 결과가 없습니다.</div>`; return; }
+  $("#unitTable").innerHTML = `<table><thead><tr><th>티어</th><th>유닛</th><th>등급</th><th>가치 💎</th><th>수요</th><th>추세</th><th>DPS</th><th>사거리</th><th>획득</th></tr></thead><tbody>${
+    list.map(u => { const [t,tc]=tierOf(u.value); return `<tr><td><b style="color:${tc}">${t}</b></td><td><b>${u.name}</b></td><td><span class="dot" style="background:${RARITY[u.rarity].color}"></span>${u.rarity}</td><td style="color:var(--gem);font-weight:900">${full(u.value)}</td><td class="demand">${stars(u.demand)}</td><td class="trend ${u.trend}">${trendTxt(u.trend)}</td><td>${dps(u)?full(dps(u)):"-"}</td><td>${u.lv.range||"-"}</td><td>${SOURCES[u.source].icon} ${u.chance}</td></tr>`}).join("")
+  }</tbody></table>`;
+}
+["#q","#fRarity","#fSource","#sort","#view"].forEach(s => $(s).addEventListener("input", renderUnits));
+renderUnits();
+
+// 아이템
+$("#itemGrid").innerHTML = ITEMS.map(i => { const rc = RARITY[i.rarity].color, [t,tc] = tierOf(i.value);
+  return `<div class="card" style="--rc:${rc}"><div class="glow"></div>
+    <div class="top"><div><div class="name">${i.name}</div><div class="rar">${i.rarity}</div></div><div class="tier" style="background:${tc}">${t}</div></div>
+    <div class="val"><span class="n">${full(i.value)}</span><span class="u">💎</span></div>
+    <div class="meta"><div>수요 <span class="demand">${stars(i.demand)}</span></div><div>추세 <span class="trend ${i.trend}">${trendTxt(i.trend)}</span></div>
+    <div>상점 판매 <span>${i.sell ? full(i.sell)+" 코인" : "-"}</span></div><div>획득 <span>${SOURCES[i.source].icon} ${SOURCES[i.source].label}</span></div></div>
+    <div class="tags"><span class="tag">📍 ${i.desc}</span><span class="tag">🔨 ${i.use}</span></div></div>`; }).join("");
+
+// 사인
+$("#signGrid").innerHTML = SIGNS.map(s => `<div class="card sign" style="--rc:${s.color}"><div class="glow"></div>
+  <span class="badge" style="background:${s.color}">✍️ ${s.role}</span>
+  <div class="val"><span class="n">×${s.mult}</span><span class="u">+ ${full(s.bonus)}💎</span></div>
+  <div class="note" style="padding:10px 12px">${s.note}</div></div>`).join("");
+const signVal = (u,s) => Math.round(u.value * s.mult + s.bonus);
+UNITS.slice().sort((a,b)=>b.value-a.value).forEach(u => $("#signUnit").insertAdjacentHTML("beforeend", `<option>${u.name}</option>`));
+function renderSign(){
+  const u = UNITS.find(x => x.name === $("#signUnit").value);
+  $("#signTable").innerHTML = `<table><thead><tr><th>사인</th><th>원래 가치</th><th>사인 가치 💎</th><th>상승</th></tr></thead><tbody>${
+    SIGNS.map(s => `<tr><td><span class="dot" style="background:${s.color}"></span><b>${s.role}</b></td><td>${full(u.value)}</td><td style="color:var(--gem);font-weight:900">${full(signVal(u,s))}</td><td class="trend up">+${full(signVal(u,s)-u.value)}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+$("#signUnit").oninput = renderSign; renderSign();
+
+// 비교
+const maxDps = Math.max(...UNITS.map(dps)), maxR = Math.max(...UNITS.map(u=>u.lv.range));
+UNITS.forEach((u,i) => { ["#cmpA","#cmpB"].forEach(s => $(s).insertAdjacentHTML("beforeend", `<option value="${i}">${u.name}</option>`)); });
+$("#cmpA").value = UNITS.findIndex(u=>u.name==="Magical Noob"); $("#cmpB").value = UNITS.findIndex(u=>u.name==="Laser Noob");
+function cmpBody(u){
+  const rc = RARITY[u.rarity].color, line = (k,v,m,txt) => `<div class="cmpline"><div>${k}</div><div class="b"><i style="width:${m?Math.max(2,v/m*100):0}%;background:${rc}"></i></div><div style="text-align:right">${txt}</div></div>`;
+  return `<div class="name" style="color:${rc}">${u.name}</div><div class="rar" style="--rc:${rc}">${u.rarity} · ${u.role||""}</div>
+    ${line("가치 💎", Math.sqrt(u.value), Math.sqrt(maxV), full(u.value))}
+    ${line("DPS (만렙)", dps(u), maxDps, dps(u)?full(dps(u)):"-")}
+    ${line("사거리", u.lv.range, maxR, u.lv.range||"-")}
+    ${line("수요", u.demand, 5, stars(u.demand))}
+    <div class="tags"><span class="tag">${SOURCES[u.source].icon} ${u.chance}</span>${u.lv.extra?`<span class="tag">✨ ${u.lv.extra}</span>`:""}</div>`;
+}
+function renderCmp(){ $("#cmpAbody").innerHTML = cmpBody(UNITS[$("#cmpA").value]); $("#cmpBbody").innerHTML = cmpBody(UNITS[$("#cmpB").value]); }
+$("#cmpA").oninput = $("#cmpB").oninput = renderCmp; renderCmp();
+
+// 거래 계산기
+const trade = { A: [], B: [] };
+const opts = ALL.slice().sort((a,b)=>b.value-a.value).map((x,i)=>`<option value="${ALL.indexOf(x)}">${x.name} (${full(x.value)}💎)</option>`).join("");
+const signOpts = `<option value="">사인 없음</option>` + SIGNS.map((s,i)=>`<option value="${i}">${s.role} 사인</option>`).join("");
+document.querySelectorAll(".side").forEach(side => {
+  const k = side.dataset.side, pick = side.querySelector(".pick");
+  pick.innerHTML = `<select class="it">${opts}</select><select class="sg">${signOpts}</select><button>추가</button>`;
+  pick.querySelector("button").onclick = () => {
+    const x = ALL[pick.querySelector(".it").value], si = pick.querySelector(".sg").value;
+    const s = si !== "" && x.kind === "unit" ? SIGNS[si] : null;
+    trade[k].push({ name: x.name + (s ? ` ✍️${s.role}` : ""), value: s ? signVal(x, s) : x.value });
+    renderTrade();
+  };
+});
+function renderTrade(){
+  const tot = {};
+  ["A","B"].forEach(k => {
+    const side = document.querySelector(`.side[data-side=${k}]`);
+    side.querySelector(".list").innerHTML = trade[k].map((t,i)=>`<div class="row"><span>${t.name}</span><span style="color:var(--gem)">${full(t.value)}💎 <button data-k="${k}" data-i="${i}">✕</button></span></div>`).join("") || `<div style="color:var(--muted);font-size:13px">아이템을 추가하세요</div>`;
+    tot[k] = trade[k].reduce((s,t)=>s+t.value,0);
+    side.querySelector(".sum").textContent = `합계 ${full(tot[k])}💎`;
+  });
+  document.querySelectorAll(".row button").forEach(b => b.onclick = () => { trade[b.dataset.k].splice(+b.dataset.i,1); renderTrade(); });
+  const v = $("#verdict"), a = tot.A, b = tot.B;
+  if (!a && !b) { v.querySelector(".big").textContent = "-"; v.querySelector(".diff").textContent = ""; return; }
+  const diff = b - a, base = Math.max(a,b), r = base ? Math.abs(diff)/base : 0;
+  const [txt,col] = r <= 0.1 ? ["FAIR","var(--fair)"] : diff > 0 ? ["WIN","var(--win)"] : ["LOSE","var(--lose)"];
+  v.querySelector(".big").textContent = txt; v.querySelector(".big").style.color = col;
+  v.querySelector(".diff").textContent = `${diff>=0?"+":""}${full(diff)}💎 (${Math.round(r*100)}%)`;
+}
+renderTrade();
+
+// 기준
+$("#guide").innerHTML = `
+<b style="color:var(--text);font-size:16px">💎 가치는 이렇게 정했어요</b><br><br>
+<b style="color:var(--text)">1. 기준 단위</b> — Core Crate 1개 = <b>100💎</b>. 평균 유저 보유 젬은 <b>${META.avgGems[0]}~${META.avgGems[1]}💎</b>라서, 크레이트 2~3개가 평균 유저의 전 재산이에요.<br>
+<b style="color:var(--text)">2. 얻는 데 드는 비용</b> — 크레이트 유닛은 <i>평균 몇 개를 까야 나오는지 × 100💎</i>를 바탕으로 해요 (예: Core Blaster 0.1% → 평균 1000개 = 10만💎). 너무 비현실적인 값은 실제 거래가 이뤄질 수 있는 수준으로 줄였어요.<br>
+<b style="color:var(--text)">3. 코인 뽑기 유닛</b> — 코인은 판마다 쉽게 벌리기 때문에 젬 유닛보다 낮게 잡았어요. 전설은 100회, 신화는 1000회 천장(1회 100코인)이 있어서 그만큼 가산했어요.<br>
+<b style="color:var(--text)">4. 성능</b> — 만렙 DPS(데미지 ÷ 공격 간격), 사거리, 광역/슬로우/농사 같은 특수 능력을 보고 같은 등급 안에서 순서를 정했어요.<br>
+<b style="color:var(--text)">5. 수요 · 추세</b> — 제작 재료로 쓰이거나 메타에서 많이 쓰이는 유닛은 수요가 높아요. ▲ 상승 / ■ 안정 / ▼ 하락.<br>
+<b style="color:var(--text)">6. 사인</b> — 유닛 가치 × 역할 배율 + 최소 가산. 사인은 유닛마다 한 번만 받을 수 있는 한정품이에요.<br><br>
+<b style="color:var(--text)">🏷️ 티어</b> — S+ 10,000💎 이상 · S 1,000+ · A 400+ · B 50+ · C 10+ · D 그 이하<br>
+<b style="color:var(--text)">🤝 거래 판정</b> — 양쪽 차이가 10% 이내면 FAIR, 받는 쪽이 더 크면 WIN, 적으면 LOSE.`;
+</script>
+</body>
+</html>

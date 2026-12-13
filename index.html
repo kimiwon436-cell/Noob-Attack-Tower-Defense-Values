@@ -7,6 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
+/* 🖱️ 어두운 스크롤바 (흰 배경 방지) */
+html{color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:#3a4263 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#3a4263;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#4d5780;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
 :root{
   --bg:#0b0d14; --panel:#131725; --panel2:#1a1f31; --line:#262c44;
   --text:#e9ecf5; --muted:#8a92ad; --accent:#ffd447; --gem:#5ee1ff;

@@ -1,6 +1,6 @@
 {
   "META": {
-    "updated": "2026-12-12",
+    "updated": "2026-12-13",
     "avgGems": [
       200,
       300
@@ -292,7 +292,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 450,
+      "value": 2400,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -309,7 +309,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 550,
+      "value": 3000,
       "demand": 5,
       "trend": "up",
       "lv": {
@@ -326,7 +326,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 520,
+      "value": 2700,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -343,7 +343,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 250,
+      "value": 1500,
       "demand": 3,
       "trend": "down",
       "lv": {
@@ -376,7 +376,7 @@
       "rarity": "Legendary",
       "source": "crate",
       "chance": "5%",
-      "value": 700,
+      "value": 400,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -393,7 +393,7 @@
       "rarity": "Legendary",
       "source": "crate",
       "chance": "2.9%",
-      "value": 1100,
+      "value": 600,
       "demand": 5,
       "trend": "up",
       "lv": {
@@ -410,7 +410,7 @@
       "rarity": "Mythical",
       "source": "crate",
       "chance": "0.1%",
-      "value": 6000,
+      "value": 50000,
       "demand": 5,
       "trend": "up",
       "lv": {
@@ -427,7 +427,7 @@
       "rarity": "Mythical",
       "source": "craft",
       "chance": "Core Blaster + Helmet + Core",
-      "value": 7500,
+      "value": 55000,
       "demand": 5,
       "trend": "up",
       "lv": {

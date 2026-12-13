@@ -158,7 +158,6 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
       <h1>Noob Attack Tower Defense Values</h1>
       <div class="sub">뉴비 공격 타워 방어 · 유닛 / 아이템 / 사인 가치표 · 단위 💎 젬</div>
     </div>
-    <div class="stats" id="stats"></div>
   </header>
 
   <nav id="tabs">
@@ -168,7 +167,6 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
     <button data-tab="signs">✍️ 사인</button>
     <button data-tab="compare">⚖️ 유닛 비교</button>
     <button data-tab="trade">🤝 거래 계산기</button>
-    <button data-tab="guide">📘 기준</button>
   </nav>
 
   <!-- 유닛 -->
@@ -223,10 +221,6 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;lin
     </div>
   </section>
 
-  <!-- 기준 -->
-  <section id="tab-guide" class="hidden">
-    <div class="note" id="guide"></div>
-  </section>
 
   <div id="modal" class="modal hidden"></div>
   <footer>가치는 거래 참고용 추정치이며 게임 업데이트·유저 수요에 따라 바뀔 수 있습니다.<br>Data updated <span id="upd"></span></footer>
@@ -247,11 +241,6 @@ const img = x => (x.kind === "crate" || CRATES.includes(x)) ? `images/crates/${x
 const pic = (x, cls) => `<img class="${cls||""}" src="${img(x)}" alt="${x.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;emo&quot;>🧱</span>'">`;
 const ALL = [...UNITS.map(u=>({...u,kind:"unit"})), ...ITEMS.map(i=>({...i,kind:"item"})), ...CRATES.map(c=>({...c,kind:"crate"}))];
 
-// 상단 요약
-$("#stats").innerHTML = `
-  <div class="chip">평균 보유 <b>${META.avgGems[0]}~${META.avgGems[1]}💎</b></div>
-  <div class="chip">Core Crate <b>${META.crateGemPrice}💎</b></div>
-  <div class="chip">유닛 <b>${UNITS.length}</b> · 아이템 <b>${ITEMS.length}</b></div>`;
 $("#upd").textContent = META.updated;
 
 // 탭
@@ -443,17 +432,6 @@ function renderTrade(){
 }
 renderTrade();
 
-// 기준
-$("#guide").innerHTML = `
-<b style="color:var(--text);font-size:16px">💎 가치는 이렇게 정했어요</b><br><br>
-<b style="color:var(--text)">1. 기준 단위</b> — Core Crate 1개 = <b>100💎</b>. 평균 유저 보유 젬은 <b>${META.avgGems[0]}~${META.avgGems[1]}💎</b>라서, 크레이트 2~3개가 평균 유저의 전 재산이에요.<br>
-<b style="color:var(--text)">2. 얻는 데 드는 비용</b> — 크레이트 유닛은 <i>평균 몇 개를 까야 나오는지 × 100💎</i>를 바탕으로 해요 (예: Core Blaster 0.1% → 평균 1000개 = 10만💎). 너무 비현실적인 값은 실제 거래가 이뤄질 수 있는 수준으로 줄였어요.<br>
-<b style="color:var(--text)">3. 코인 뽑기 유닛</b> — 코인은 판마다 쉽게 벌리기 때문에 젬 유닛보다 낮게 잡았어요. 전설은 100회, 신화는 1000회 천장(1회 100코인)이 있어서 그만큼 가산했어요.<br>
-<b style="color:var(--text)">4. 성능</b> — 만렙 DPS(데미지 ÷ 공격 간격), 사거리, 광역/슬로우/농사 같은 특수 능력을 보고 같은 등급 안에서 순서를 정했어요.<br>
-<b style="color:var(--text)">5. 수요 · 추세</b> — 제작 재료로 쓰이거나 메타에서 많이 쓰이는 유닛은 수요가 높아요. ▲ 상승 / ■ 안정 / ▼ 하락.<br>
-<b style="color:var(--text)">6. 사인</b> — 유닛 가치 × 역할 배율 + 최소 가산. 사인은 유닛마다 한 번만 받을 수 있는 한정품이에요.<br><br>
-<b style="color:var(--text)">🏷️ 티어</b> — S+ 10,000💎 이상 · S 1,000+ · A 400+ · B 50+ · C 10+ · D 그 이하<br>
-<b style="color:var(--text)">🤝 거래 판정</b> — 양쪽 차이가 10% 이내면 FAIR, 받는 쪽이 더 크면 WIN, 적으면 LOSE.`;
 }).catch(e => { document.querySelector(".wrap").insertAdjacentHTML("afterbegin", `<div class="note">데이터를 불러오지 못했어요: ${e}</div>`); });
 </script>
 </body>

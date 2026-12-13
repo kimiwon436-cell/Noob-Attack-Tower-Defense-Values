@@ -157,6 +157,23 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right
 footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
 .hidden{display:none!important}
 @media(max-width:760px){.calc,.cmpwrap{grid-template-columns:1fr}.verdict{order:3}}
+/* ✨ 등장 애니메이션 / 이펙트 */
+@keyframes fxUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fxFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fxShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes fxPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes fxFloat{0%{transform:translateY(0);opacity:0}10%{opacity:.6}90%{opacity:.6}100%{transform:translateY(-110vh);opacity:0}}
+@keyframes fxSweep{0%{left:-60%}100%{left:130%}}
+h1{background:linear-gradient(90deg,#fff 0%,#ffd76a 25%,#fff 50%,#7fd4ff 75%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxShine 6s linear infinite}
+.fx-in{animation:fxUp .45s cubic-bezier(.2,.8,.2,1) both}
+section:not(.hidden){animation:fxFade .35s ease both}
+.modal:not(.hidden)>*{animation:fxPop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.card::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+.card:hover::after{opacity:1;animation:fxSweep .7s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px -8px var(--rc,#000)}
+.fx-dots{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.fx-dots i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#9bb6ff;box-shadow:0 0 8px #9bb6ff;animation:fxFloat linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -441,6 +458,20 @@ function renderTrade(){
 renderTrade();
 
 }).catch(e => { document.querySelector(".wrap").insertAdjacentHTML("afterbegin", `<div class="note">데이터를 불러오지 못했어요: ${e}</div>`); });
+</script>
+<script>
+/* ✨ 카드 순차 등장 + 배경 반짝이 */
+(function(){
+  const sel='.card,.pcard,.sbox,tbody tr';
+  let n=0, t=null;
+  const tag=el=>{ if(el.classList.contains('fx-in'))return; el.style.animationDelay=Math.min(n++,30)*35+'ms'; el.classList.add('fx-in'); clearTimeout(t); t=setTimeout(()=>n=0,120); };
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(nd=>{ if(nd.nodeType!==1)return; if(nd.matches(sel))tag(nd); nd.querySelectorAll&&nd.querySelectorAll(sel).forEach(tag); }))).observe(document.body,{childList:true,subtree:true});
+  document.querySelectorAll(sel).forEach(tag);
+  document.addEventListener('click',e=>{ const b=e.target.closest('nav button'); if(!b)return; setTimeout(()=>{ n=0; document.querySelectorAll('section:not(.hidden) '+sel.split(',').join(',section:not(.hidden) ')).forEach(el=>{el.classList.remove('fx-in');void el.offsetWidth;tag(el);}); },0); });
+  const box=document.createElement('div'); box.className='fx-dots';
+  for(let i=0;i<22;i++){ const d=document.createElement('i'); d.style.left=Math.random()*100+'%'; d.style.animationDuration=(10+Math.random()*14)+'s'; d.style.animationDelay=(-Math.random()*20)+'s'; d.style.opacity=.5; if(i%3==0)d.style.background=d.style.boxShadow='', d.style.background='#ffd76a'; box.appendChild(d); }
+  document.body.prepend(box);
+})();
 </script>
 </body>
 </html>

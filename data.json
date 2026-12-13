@@ -292,7 +292,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 2700,
+      "value": 3000,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -326,7 +326,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 2400,
+      "value": 2700,
       "demand": 4,
       "trend": "stable",
       "lv": {
@@ -343,7 +343,7 @@
       "rarity": "Mythical",
       "source": "summon",
       "chance": "0.1% (등급) · 1000회 천장",
-      "value": 1500,
+      "value": 2000,
       "demand": 3,
       "trend": "down",
       "lv": {

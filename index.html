@@ -73,6 +73,13 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right
 .pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .pick select{flex:1 1 150px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit}
 .pick button,.btn{background:#ffd447;color:#221a00;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:900;cursor:pointer}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:230px;overflow-y:auto;margin-bottom:10px;padding:2px}
+.pcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 3px;cursor:pointer;text-align:center;font:inherit;color:var(--text);transition:transform .08s,border-color .08s}
+.pcard:hover{transform:translateY(-2px);border-color:var(--rc,#ffd447)}
+.pcard img,.pcard .emo{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto 2px;font-size:30px;line-height:44px}
+.pcard .pn{font-size:10px;line-height:1.15;color:var(--rc,var(--text));overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pcard .pv{font-size:10px;color:var(--gem);font-weight:900}
+.psearch{flex:1 1 150px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit}
 .list .row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13px}
 .list .row button{background:none;border:0;color:var(--lose);cursor:pointer;font-size:15px}
 .sum{margin-top:10px;font-weight:900;color:var(--gem);font-size:18px}
@@ -395,17 +402,28 @@ $("#cmpA").oninput = $("#cmpB").oninput = renderCmp; renderCmp();
 
 // 거래 계산기
 const trade = { A: [], B: [] };
-const opts = ALL.slice().sort((a,b)=>b.value-a.value).map((x,i)=>`<option value="${ALL.indexOf(x)}">${x.name} (${full(x.value)}💎)</option>`).join("");
+const sorted = ALL.slice().sort((a,b)=>b.value-a.value);
 const signOpts = `<option value="">사인 없음</option>` + SIGNS.map((s,i)=>`<option value="${i}">${s.role} 사인</option>`).join("");
+const rcOf = x => (RARITY[x.rarity] && RARITY[x.rarity].color) || "#ffd447";
+// 🖼️ 이미지를 누르면 계산기에 추가 (사인을 고른 상태면 사인 유닛으로 추가)
 document.querySelectorAll(".side").forEach(side => {
   const k = side.dataset.side, pick = side.querySelector(".pick");
-  pick.innerHTML = `<select class="it">${opts}</select><select class="sg">${signOpts}</select><button>추가</button>`;
-  pick.querySelector("button").onclick = () => {
-    const x = ALL[pick.querySelector(".it").value], si = pick.querySelector(".sg").value;
-    const s = si !== "" && x.kind === "unit" ? SIGNS[si] : null;
-    trade[k].push({ src: x, name: x.name + (s ? ` ✍️${s.role}` : ""), value: s ? signVal(x, s) : x.value });
-    renderTrade();
+  pick.innerHTML = `<input class="psearch" placeholder="🔍 검색"><select class="sg">${signOpts}</select>`;
+  const grid = document.createElement("div"); grid.className = "pgrid"; pick.after(grid);
+  const draw = () => {
+    const q = pick.querySelector(".psearch").value.trim().toLowerCase();
+    grid.innerHTML = sorted.filter(x => !q || x.name.toLowerCase().includes(q)).map(x =>
+      `<button class="pcard" data-i="${ALL.indexOf(x)}" style="--rc:${rcOf(x)}" title="${x.name} (${full(x.value)}💎)">${pic(x)}<div class="pn">${x.name}</div><div class="pv">${fmt(x.value)}💎</div></button>`).join("")
+      || `<div style="color:var(--muted);font-size:13px">검색 결과가 없어요</div>`;
+    grid.querySelectorAll(".pcard").forEach(b => b.onclick = () => {
+      const x = ALL[+b.dataset.i], si = pick.querySelector(".sg").value;
+      const s = si !== "" && x.kind === "unit" ? SIGNS[si] : null;
+      trade[k].push({ src: x, name: x.name + (s ? ` ✍️${s.role}` : ""), value: s ? signVal(x, s) : x.value });
+      renderTrade();
+    });
   };
+  pick.querySelector(".psearch").oninput = draw;
+  draw();
 });
 function renderTrade(){
   const tot = {};

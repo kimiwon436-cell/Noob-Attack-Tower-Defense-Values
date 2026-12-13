@@ -345,9 +345,9 @@ function openCrate(name){
 // 사인
 $("#signGrid").innerHTML = SIGNS.map(s => `<div class="card sign" style="--rc:${s.color}"><div class="glow"></div>
   <span class="badge" style="background:${s.color}">✍️ ${s.role}</span>
-  <div class="val"><span class="n">×${s.mult}</span><span class="u">+ ${full(s.bonus)}💎</span></div>
+  <div class="val"><span class="n">×${s.mult}</span></div>
   <div class="note" style="padding:10px 12px">${s.note}</div></div>`).join("");
-const signVal = (u,s) => Math.round(u.value * s.mult + s.bonus);
+const signVal = (u,s) => Math.round(u.value * s.mult);
 
 
 // 유닛 상세 팝업
@@ -365,7 +365,7 @@ function openUnit(name){
       <div>획득 <span>${src.icon} ${src.label}</span></div><div>확률 <span>${u.chance}</span></div></div>
     </div></div>
     <h4>✍️ 사인 가치</h4>
-    <div class="signs4">${SIGNS.map(s => `<div class="sbox" style="--sc:${s.color}"><div class="r">${s.role}</div><div class="v">${full(signVal(u,s))}💎</div><div class="m">×${s.mult} + ${full(s.bonus)}</div></div>`).join("")}</div>
+    <div class="signs4">${SIGNS.map(s => `<div class="sbox" style="--sc:${s.color}"><div class="r">${s.role}</div><div class="v">${full(signVal(u,s))}💎</div><div class="m">×${s.mult}</div></div>`).join("")}</div>
     <h4>📈 레벨별 스탯 <span style="color:var(--muted);font-weight:400;font-size:12px">(만렙까지 총 ${full(total)}💰)</span></h4>
     <div class="tablewrap"><table><thead><tr><th>레벨</th><th>데미지</th><th>공격 간격</th><th>DPS</th><th>사거리</th><th>비용</th><th>특수</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${(ATTACKS[u.name]||[]).length ? `<h4>⚔️ 두 번째 공격 <span style="color:var(--muted);font-weight:400;font-size:12px">(첫 번째 공격은 위 표)</span></h4>` + ATTACKS[u.name].map(a => `<div class="atk"><div class="an">${a.name}${a.tag ? ` <span class="atag ${a.tag.toLowerCase()}">${a.tag}</span>` : ""}</div><div class="ad">${a.desc}</div>
